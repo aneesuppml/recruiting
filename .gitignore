@@ -1,0 +1,15 @@
+# Secrets
+.env
+
+# Tooling & Editor
+.continue/
+
+# Temporary / Log files
+*.txt
+*.log
+container_logs.txt
+db_dump.txt
+db_dump_utf8.txt
+p.txt
+tmp_log.txt
+tmp_log2.txt

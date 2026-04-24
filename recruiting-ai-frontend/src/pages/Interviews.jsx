@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAuthContext } from "../context/AuthContext";
 import { useInterviews } from "../hooks/useInterviews";
 import { useApplications } from "../hooks/useApplications";
 import { useCompanies } from "../hooks/useCompanies";
@@ -11,6 +12,7 @@ const ROUND_TYPES = ["phone", "screening", "technical", "behavioral", "hr", "fin
 const STATUSES = ["scheduled", "completed", "cancelled", "no_show"];
 
 export function Interviews() {
+  const { user } = useAuthContext();
   const { interviews, loading, error, createInterview, updateInterview, setError } = useInterviews();
   const { applications } = useApplications();
   const { users } = useCompanies();
@@ -22,6 +24,7 @@ export function Interviews() {
     interviewer_id: "",
     scheduled_at: "",
     status: "scheduled",
+    duration_minutes: 60,
   });
 
   const handleCreate = async (e) => {
@@ -32,10 +35,11 @@ export function Interviews() {
         application_id: Number(form.application_id),
         interviewer_id: form.interviewer_id ? Number(form.interviewer_id) : null,
         scheduled_at: form.scheduled_at || new Date().toISOString(),
+        duration_minutes: Number(form.duration_minutes),
       });
       setModalOpen(false);
-      setForm({ application_id: "", round_type: "technical", interviewer_id: "", scheduled_at: "", status: "scheduled" });
-    } catch (_) {}
+      setForm({ application_id: "", round_type: "technical", interviewer_id: "", scheduled_at: "", status: "scheduled", duration_minutes: 60 });
+    } catch (_) { }
   };
 
   const columns = [
@@ -49,6 +53,37 @@ export function Interviews() {
       render: (row) => (row.scheduled_at ? new Date(row.scheduled_at).toLocaleString() : "—"),
     },
     { key: "status", label: "Status", render: (row) => <StatusBadge status={row.status} /> },
+    {
+      key: "actions",
+      label: "Actions",
+      render: (row) => (
+        <div className="flex items-center space-x-4">
+          {row.status === "scheduled" && (
+            <>
+              <a
+                href={`${row.meeting_link}#userInfo.displayName="${encodeURIComponent(user?.name || "Interviewer")}"&config.prejoinPageEnabled=false`}
+                target="_blank"
+                rel="noreferrer"
+                className="text-sm font-bold text-blue-600 hover:text-blue-700 hover:underline flex items-center"
+              >
+                Join Meet
+                <svg className="ml-1 w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+              </a>
+              <button
+                onClick={() => {
+                  if (window.confirm("Mark this interview as completed?")) {
+                    updateInterview(row.id, { status: "completed" });
+                  }
+                }}
+                className="text-sm font-bold text-emerald-600 hover:text-emerald-700 underline"
+              >
+                Finish session
+              </button>
+            </>
+          )}
+        </div>
+      ),
+    },
   ];
 
   return (
@@ -106,14 +141,19 @@ export function Interviews() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Interviewer (user ID)</label>
-            <input
-              type="number"
+            <label className="block text-sm font-medium text-gray-700">Interviewer</label>
+            <select
               value={form.interviewer_id}
               onChange={(e) => setForm((f) => ({ ...f, interviewer_id: e.target.value }))}
-              placeholder="Optional"
               className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            />
+            >
+              <option value="">Select interviewer (optional)</option>
+              {users.map((user) => (
+                <option key={user.id} value={user.id}>
+                  {user.name} ({user.email})
+                </option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700">Scheduled at</label>
@@ -121,6 +161,17 @@ export function Interviews() {
               type="datetime-local"
               value={form.scheduled_at}
               onChange={(e) => setForm((f) => ({ ...f, scheduled_at: e.target.value ? new Date(e.target.value).toISOString() : "" }))}
+              className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Duration (minutes)</label>
+            <input
+              type="number"
+              value={form.duration_minutes}
+              onChange={(e) => setForm((f) => ({ ...f, duration_minutes: e.target.value }))}
+              required
+              min="1"
               className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
             />
           </div>

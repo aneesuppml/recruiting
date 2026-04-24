@@ -15,7 +15,11 @@ module CandidateAuthenticatable
     if payload && payload[:candidate_id]
       @current_candidate = Candidate.find_by(id: payload[:candidate_id])
     end
-    render json: { error: "Unauthorized" }, status: :unauthorized unless @current_candidate
+    
+    unless @current_candidate
+      Rails.logger.error "AUTH FAILED. URL: #{request.url}, Token: #{token.inspect}, Payload: #{payload.inspect}"
+      render json: { error: "Unauthorized" }, status: :unauthorized 
+    end
   end
 
   def current_candidate

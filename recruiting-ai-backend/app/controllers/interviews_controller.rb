@@ -27,11 +27,20 @@ class InterviewsController < ApplicationController
   end
 
   def create
-    interview = Interview.new(interview_params)
-    if interview.save
-      render json: interview, status: :created
+    @interview = Interview.new(interview_params)
+    
+    # Auto-generate a secure Jitsi Meet link if none provided
+    if @interview.meeting_link.blank?
+      require 'securerandom'
+      # Using a 24-character hex and stability flags to ensure a fresh, stable shard on meet.jit.si
+      room_name = "RecruitingAI-#{SecureRandom.hex(12)}"
+      @interview.meeting_link = "https://meet.jit.si/#{room_name}#config.disableThirdPartyRequests=true&config.disableLocalVideoFlip=true"
+    end
+
+    if @interview.save
+      render json: @interview, status: :created
     else
-      render json: { errors: interview.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @interview.errors.full_messages }, status: :unprocessable_entity
     end
   end
 
@@ -65,6 +74,10 @@ class InterviewsController < ApplicationController
   end
 
   def interview_params
-    params.require(:interview).permit(:application_id, :round_type, :interviewer_id, :scheduled_at, :status)
+    params.require(:interview).permit(
+      :application_id, :round_type, :interviewer_id, :scheduled_at, :status,
+      :meeting_link, :coding_link, :language, :code, :notes, :duration_minutes,
+      ratings: {}, execution_history: []
+    )
   end
 end

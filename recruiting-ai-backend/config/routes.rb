@@ -26,6 +26,10 @@ Rails.application.routes.draw do
   get "candidate/applications/:id", to: "candidate_applications#show"
   post "candidate/applications", to: "candidate_applications#create"
 
+  get "candidate/interviews", to: "candidate_interviews#index"
+  get "candidate/interviews/:id", to: "candidate_interviews#show"
+  put "candidate/interviews/:id/code", to: "candidate_interviews#update_code"
+
   # Current user profile (authenticated)
   get "profile", to: "profiles#show"
   patch "profile", to: "profiles#update"

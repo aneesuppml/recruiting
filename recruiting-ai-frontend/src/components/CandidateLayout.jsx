@@ -35,6 +35,13 @@ export function CandidateLayout({ children }) {
                   <LayoutDashboard className="h-4 w-4" />
                   My applications
                 </Link>
+                <Link
+                  to="/candidate/interviews"
+                  className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-gray-200 hover:bg-white/5 hover:text-white"
+                >
+                  <LayoutDashboard className="h-4 w-4" />
+                  My interviews
+                </Link>
                 <span className="text-sm text-gray-300">{candidate?.email}</span>
                 <button
                   type="button"
@@ -65,6 +72,8 @@ export function CandidateLayout({ children }) {
         </div>
       </header>
       <main>{children}</main>
+
     </div>
   );
 }
+

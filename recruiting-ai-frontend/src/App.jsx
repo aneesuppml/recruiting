@@ -30,6 +30,7 @@ import { JobDetails } from "./pages/candidate/JobDetails";
 import { ApplyJob } from "./pages/candidate/ApplyJob";
 import { CandidateDashboard } from "./pages/candidate/CandidateDashboard";
 import { ApplicationStatus } from "./pages/candidate/ApplicationStatus";
+import { CandidateInterviews } from "./pages/candidate/CandidateInterviews";
 import { SuperAdminRoute } from "./components/SuperAdminRoute";
 import { SuperAdminLayout } from "./components/SuperAdminLayout";
 import { SuperAdminCompanies } from "./pages/super-admin/SuperAdminCompanies";
@@ -37,6 +38,7 @@ import { SuperAdminUsers } from "./pages/super-admin/SuperAdminUsers";
 import { SuperAdminAnalytics } from "./pages/super-admin/SuperAdminAnalytics";
 import { Profile as RecruiterProfile } from "./pages/Profile";
 import { ProductLanding } from "./pages/ProductLanding";
+import { InterviewRoom } from "./pages/InterviewRoom";
 
 function Layout({ children }) {
   return (
@@ -151,10 +153,26 @@ export default function App() {
               }
             />
             <Route
+              path="/candidate/interviews"
+              element={
+                <CandidateProtectedRoute>
+                  <CandidateLayout><CandidateInterviews /></CandidateLayout>
+                </CandidateProtectedRoute>
+              }
+            />
+            <Route
               path="/candidate/apply/:jobId"
               element={
                 <CandidateProtectedRoute>
                   <CandidateLayout><ApplyJob /></CandidateLayout>
+                </CandidateProtectedRoute>
+              }
+            />
+            <Route
+              path="/candidate/interviews/:id/run"
+              element={
+                <CandidateProtectedRoute>
+                  <InterviewRoom role="candidate" />
                 </CandidateProtectedRoute>
               }
             />
@@ -256,6 +274,18 @@ export default function App() {
                 <PendingCompanyRoute>
                   <RoleProtectedRoute>
                     <Layout><Interviews /></Layout>
+                  </RoleProtectedRoute>
+                </PendingCompanyRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/interviews/:id/run"
+            element={
+              <ProtectedRoute>
+                <PendingCompanyRoute>
+                  <RoleProtectedRoute>
+                    <InterviewRoom role="recruiter" />
                   </RoleProtectedRoute>
                 </PendingCompanyRoute>
               </ProtectedRoute>

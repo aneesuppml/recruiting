@@ -12,6 +12,7 @@ Product behavior is documented in `ai-prompts/RECRUITING_AI_BACKEND_SPEC.md` and
 
 ---
 
+
 ## Run with Docker (recommended)
 
 **Compose project name:** `recruiting-ai` (declared in the root `docker-compose.yml` and in the small `docker-compose.yml` files under `recruiting-ai-backend/` and `recruiting-ai-frontend/` so the name stays `recruiting-ai` when you run Compose from those subfolders).

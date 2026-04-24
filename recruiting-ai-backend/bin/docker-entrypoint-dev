@@ -11,6 +11,8 @@ echo "Waiting for PostgreSQL at ${host}:${port}..."
 until pg_isready -h "$host" -p "$port" -U "$user" >/dev/null 2>&1; do
   sleep 1
 done
+# Remove a potentially pre-existing server.pid for Rails.
+rm -f /rails/tmp/pids/server.pid
 
 echo "Ensuring Bundler 2.5+..."
 gem install bundler -v '~> 2.5' --no-document

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_03_18_000003) do
+ActiveRecord::Schema[7.2].define(version: 2026_04_06_041220) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -96,6 +96,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_03_18_000003) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "meeting_link"
+    t.string "coding_link"
+    t.string "language"
+    t.text "code"
+    t.text "notes"
+    t.jsonb "execution_history", default: {}, null: false
+    t.jsonb "ratings", default: {"coding"=>0, "overall"=>0, "communication"=>0, "problemSolving"=>0}, null: false
+    t.integer "duration_minutes"
     t.index ["application_id"], name: "index_interviews_on_application_id"
     t.index ["interviewer_id"], name: "index_interviews_on_interviewer_id"
   end
