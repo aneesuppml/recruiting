@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useCandidateAuthContext } from "../context/CandidateAuthContext";
-import { LayoutDashboard, Briefcase, LogOut } from "lucide-react";
+import { LayoutDashboard, Briefcase, LogOut, User } from "lucide-react";
 
 export function CandidateLayout({ children }) {
   const { candidate, logout, isCandidateAuthenticated } = useCandidateAuthContext();
@@ -35,6 +35,13 @@ export function CandidateLayout({ children }) {
                 >
                   <LayoutDashboard className="h-4 w-4" />
                   My applications
+                </Link>
+                <Link
+                  to={candidateId ? `/candidate/${candidateId}/profile` : "/candidate/login"}
+                  className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-gray-200 hover:bg-white/5 hover:text-white"
+                >
+                  <User className="h-4 w-4" />
+                  Profile
                 </Link>
                 <span className="text-sm text-gray-300">{candidate?.email}</span>
                 <button

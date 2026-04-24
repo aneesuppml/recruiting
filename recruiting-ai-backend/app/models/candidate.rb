@@ -3,6 +3,9 @@
 class Candidate < ApplicationRecord
   has_secure_password validations: false
 
+  has_one_attached :profile_picture
+  has_one_attached :resume_file
+
   belongs_to :company, optional: true
   has_many :applications, dependent: :destroy
   has_many :jobs, through: :applications

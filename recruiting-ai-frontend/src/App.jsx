@@ -32,6 +32,7 @@ import { JobBoard } from "./pages/candidate/JobBoard";
 import { JobDetails } from "./pages/candidate/JobDetails";
 import { ApplyJob } from "./pages/candidate/ApplyJob";
 import { CandidateDashboard } from "./pages/candidate/CandidateDashboard";
+import CandidateProfile from "./pages/candidate/CandidateProfile";
 import { ApplicationStatus } from "./pages/candidate/ApplicationStatus";
 import { SuperAdminRoute } from "./components/SuperAdminRoute";
 import { SuperAdminLayout } from "./components/SuperAdminLayout";
@@ -151,12 +152,21 @@ export default function App() {
               }
             />
             <Route
-
               path="/candidate/:candidateId/dashboard"
               element={
                 <CandidateProtectedRoute>
                   <OnboardingGuard>
                     <CandidateLayout><CandidateDashboard /></CandidateLayout>
+                  </OnboardingGuard>
+                </CandidateProtectedRoute>
+              }
+            />
+            <Route
+              path="/candidate/:candidateId/profile"
+              element={
+                <CandidateProtectedRoute>
+                  <OnboardingGuard>
+                    <CandidateLayout><CandidateProfile /></CandidateLayout>
                   </OnboardingGuard>
                 </CandidateProtectedRoute>
               }

@@ -28,4 +28,17 @@ candidateApi.interceptors.response.use(
   }
 );
 
+export const candidateApiMethods = {
+  login: (data) => candidateApi.post("/candidate/login", data),
+  signup: (data) => candidateApi.post("/candidate/signup", data),
+  getOnboarding: (id) => candidateApi.get(`/candidate/${id}/onboarding`),
+  updateOnboarding: (id, data) => candidateApi.patch(`/candidate/${id}/onboarding`, data),
+  saveStep: (id, data) => candidateApi.post(`/candidate/${id}/onboarding/step`, data),
+  skipStep: (id, data) => candidateApi.post(`/candidate/${id}/onboarding/skip`, data),
+  getProfile: (id) => candidateApi.get(`/candidate/${id}/profile`),
+  updateProfile: (id, data) => candidateApi.patch(`/candidate/${id}/profile`, data),
+  uploadResume: (id, formData) => candidateApi.post(`/candidate/${id}/upload_resume`, formData, { headers: { "Content-Type": "multipart/form-data" } }),
+  uploadProfilePicture: (id, formData) => candidateApi.post(`/candidate/${id}/upload_profile_picture`, formData, { headers: { "Content-Type": "multipart/form-data" } })
+};
+
 export default candidateApi;

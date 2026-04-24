@@ -14,7 +14,13 @@ class ResumeParserService
       # Simple keyword extraction for demo
       return [] if text.blank?
       words = text.downcase.scan(/\b[a-z]{3,}\b/)
-      words.uniq.first(30)
+      
+      noise_words = %w[
+        http https www com net org email mailto phone tel google drive document file view edit pdf doc docx url
+      ].to_set
+
+      filtered_words = words.reject { |w| noise_words.include?(w) }
+      filtered_words.uniq.first(30)
     end
 
     def compute_match_score(candidate, job)

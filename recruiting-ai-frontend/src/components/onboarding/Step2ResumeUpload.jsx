@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   FileText,
   Link as LinkIcon,
@@ -7,22 +7,11 @@ import {
   ArrowLeft,
   ArrowRight,
   Plus,
+  UploadCloud,
+  File
 } from "lucide-react";
+import { candidateApiMethods } from "../../services/candidateApi";
 
-/**
- * Step2ResumeUpload
- *
- * Collects: resume_url, summary (manual), skills (comma input + parsed tags).
- *
- * Props:
- *   initialData   – { resume_url, summary, skills }
- *   parsedSkills  – string[] returned from previous AI parse
- *   resumeParsing – bool — shows AI parsing spinner
- *   onNext        – async (data) => void
- *   onBack        – () => void
- *   loading       – bool
- *   error         – string | null
- */
 export function Step2ResumeUpload({
   initialData,
   parsedSkills = [],
@@ -32,6 +21,7 @@ export function Step2ResumeUpload({
   loading,
   error,
 }) {
+  const [resumeFile, setResumeFile] = useState(null);
   const [resumeUrl, setResumeUrl] = useState(initialData?.resume_url || "");
   const [summary, setSummary] = useState(initialData?.summary || "");
   const [skillInput, setSkillInput] = useState("");
@@ -42,7 +32,43 @@ export function Step2ResumeUpload({
       ? parsedSkills
       : []
   );
-  const [urlError, setUrlError] = useState(null);
+  
+  const [uploading, setUploading] = useState(false);
+  const [parsing, setParsing] = useState(false);
+  const [localParsedSkills, setLocalParsedSkills] = useState(parsedSkills);
+  const [uploadError, setUploadError] = useState(null);
+  
+  const fileInputRef = useRef(null);
+
+  const candidateId = localStorage.getItem("candidate") 
+    ? JSON.parse(localStorage.getItem("candidate")).id 
+    : null;
+
+  const handleFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    setResumeFile(file);
+    setUploadError(null);
+    setUploading(true);
+    setParsing(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("resume_file", file);
+      const { data } = await candidateApiMethods.uploadResume(candidateId, formData);
+      setResumeUrl(data.url);
+      
+      if (data.skills && data.skills.length > 0) {
+        setLocalParsedSkills(data.skills);
+      }
+    } catch (err) {
+      setUploadError("Failed to upload/parse resume.");
+    } finally {
+      setUploading(false);
+      setParsing(false);
+    }
+  };
 
   const addSkill = (raw) => {
     const s = raw.trim();
@@ -61,26 +87,13 @@ export function Step2ResumeUpload({
   const removeSkill = (skill) => setSkills((prev) => prev.filter((s) => s !== skill));
 
   const addParsedSkills = () => {
-    parsedSkills.forEach((s) => addSkill(s));
-  };
-
-  const validateUrl = (val) => {
-    if (!val) return true; // optional
-    try {
-      new URL(val);
-      return true;
-    } catch {
-      return false;
-    }
+    localParsedSkills.forEach((s) => addSkill(s));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setUrlError(null);
-    if (resumeUrl && !validateUrl(resumeUrl)) {
-      setUrlError("Please enter a valid URL (e.g. https://...)");
-      return;
-    }
+    setUploadError(null);
+
     const finalSkills = [
       ...skills,
       ...skillInput
@@ -96,15 +109,16 @@ export function Step2ResumeUpload({
     });
   };
 
-  const displayError = urlError || error;
+  const displayError = uploadError || error;
+  const isParsing = parsing || resumeParsing;
+  const currentParsedSkills = localParsedSkills.length > 0 ? localParsedSkills : parsedSkills;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div>
         <h2 className="text-lg font-semibold text-gray-900">Resume & skills</h2>
         <p className="mt-1 text-sm text-gray-500">
-          Add your resume link and skills. Our AI will parse your resume to extract
-          skills and enrich your profile.
+          Upload your resume file or add a link. Our AI will automatically extract skills for you!
         </p>
       </div>
 
@@ -114,28 +128,59 @@ export function Step2ResumeUpload({
         </div>
       )}
 
-      {/* Resume URL */}
+      {/* Drag and Drop File Upload */}
       <div>
-        <label htmlFor="ob-resume-url" className="block text-sm font-medium text-gray-700">
-          Resume URL
-          <span className="ml-1 text-xs text-gray-400">(PDF / DOCX link — optional)</span>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Upload Resume <span className="text-xs text-gray-400">(PDF, DOC, DOCX)</span>
         </label>
-        <div className="relative mt-1">
-          <LinkIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-          <input
-            id="ob-resume-url"
-            type="url"
-            value={resumeUrl}
-            onChange={(e) => setResumeUrl(e.target.value)}
-            placeholder="https://drive.google.com/..."
-            className="block w-full rounded-lg border border-gray-300 py-2 pl-10 pr-3 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-          />
+        
+        <div 
+          onClick={() => fileInputRef.current?.click()}
+          className="cursor-pointer flex flex-col items-center justify-center p-6 border-2 border-dashed border-gray-300 rounded-xl bg-gray-50 hover:bg-gray-100 transition"
+        >
+          {resumeFile ? (
+            <div className="flex flex-col items-center gap-2">
+              <File className="w-8 h-8 text-blue-500" />
+              <p className="text-sm font-medium text-gray-700">{resumeFile.name}</p>
+            </div>
+          ) : (
+            <>
+              <UploadCloud className="w-8 h-8 text-gray-400 mb-2" />
+              <p className="text-sm font-medium text-gray-600">Click or drag file to upload</p>
+            </>
+          )}
         </div>
-        {urlError && <p className="mt-1 text-xs text-red-600">{urlError}</p>}
+        <input 
+          type="file" 
+          ref={fileInputRef} 
+          accept=".pdf,.doc,.docx" 
+          className="hidden" 
+          onChange={handleFileChange}
+        />
       </div>
 
+      {/* Fallback Resume URL */}
+      {!resumeFile && (
+        <div>
+          <label htmlFor="ob-resume-url" className="block text-sm font-medium text-gray-700">
+            Or provide a URL
+          </label>
+          <div className="relative mt-1">
+            <LinkIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <input
+              id="ob-resume-url"
+              type="url"
+              value={resumeUrl}
+              onChange={(e) => setResumeUrl(e.target.value)}
+              placeholder="https://drive.google.com/..."
+              className="block w-full rounded-lg border border-gray-300 py-2 pl-10 pr-3 text-sm shadow-sm focus:border-blue-500"
+            />
+          </div>
+        </div>
+      )}
+
       {/* AI parsing indicator */}
-      {resumeParsing && (
+      {isParsing && (
         <div className="flex items-center gap-2 rounded-xl border border-blue-100 bg-blue-50/60 px-4 py-3 text-sm text-blue-700">
           <Sparkles className="h-4 w-4 animate-pulse" />
           AI is parsing your resume…
@@ -143,12 +188,12 @@ export function Step2ResumeUpload({
       )}
 
       {/* Parsed skills suggestion */}
-      {parsedSkills.length > 0 && !resumeParsing && (
+      {currentParsedSkills.length > 0 && !isParsing && (
         <div className="rounded-xl border border-green-100 bg-green-50/60 p-4">
           <div className="mb-2 flex items-center justify-between">
             <p className="text-sm font-medium text-green-800">
               <Sparkles className="mr-1 inline h-4 w-4" />
-              AI extracted {parsedSkills.length} skills from your resume
+              AI extracted {currentParsedSkills.length} skills
             </p>
             <button
               type="button"
@@ -160,7 +205,7 @@ export function Step2ResumeUpload({
             </button>
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {parsedSkills.slice(0, 15).map((skill) => (
+            {currentParsedSkills.slice(0, 15).map((skill) => (
               <span
                 key={skill}
                 className="cursor-pointer rounded-full bg-green-100 px-2.5 py-0.5 text-xs text-green-800 hover:bg-green-200"
@@ -252,11 +297,11 @@ export function Step2ResumeUpload({
         </button>
         <button
           type="submit"
-          disabled={loading || resumeParsing}
+          disabled={loading || isParsing || uploading}
           className="flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 disabled:opacity-50"
         >
-          {loading || resumeParsing ? "Saving…" : "Continue"}
-          {!loading && !resumeParsing && <ArrowRight className="h-4 w-4" />}
+          {loading || isParsing || uploading ? "Saving…" : "Continue"}
+          {!loading && !isParsing && !uploading && <ArrowRight className="h-4 w-4" />}
         </button>
       </div>
     </form>

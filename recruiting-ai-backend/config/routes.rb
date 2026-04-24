@@ -30,6 +30,12 @@ Rails.application.routes.draw do
     post "onboarding/step",  to: "candidate_onboarding#save_step"
     post "onboarding/skip",  to: "candidate_onboarding#skip"
 
+    # Profile Endpoints
+    get "profile", to: "candidate_profiles#show"
+    patch "profile", to: "candidate_profiles#update"
+    post "upload_resume", to: "candidate_profiles#upload_resume"
+    post "upload_profile_picture", to: "candidate_profiles#upload_profile_picture"
+
   # Candidate-scoped (candidate JWT required)
 
 
