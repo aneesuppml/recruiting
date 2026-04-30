@@ -28,6 +28,28 @@ module RecruitingAi
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
 
+    # ── Custom autoload/eager-load paths ─────────────────────────────────────
+    # Each leaf directory is added as a Zeitwerk root so constants defined
+    # there resolve at the top level (e.g. ResponseHelper, not Utils::ResponseHelper).
+    #
+    # NOTE: non-existent directories are silently skipped — safe to add future
+    # paths here before their directories are created.
+    [
+      "app/shared/errors",
+      "app/shared/utils",
+      "app/shared/validators",
+      "app/shared/services",
+      "app/shared/concerns/controllers",
+      "app/modules"
+    ].each do |rel_path|
+      abs_path = Rails.root.join(rel_path).to_s
+      next unless File.directory?(abs_path)
+
+      config.autoload_paths  << abs_path
+      config.eager_load_paths << abs_path
+    end
+    # ─────────────────────────────────────────────────────────────────────────
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files

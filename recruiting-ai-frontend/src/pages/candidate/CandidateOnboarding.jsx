@@ -75,22 +75,6 @@ export function CandidateOnboarding() {
       });
       setCompleted(true);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
       // Sync updated candidate info into auth context if updateCandidate function supports it.
       if (result.data && updateCandidate) {
         updateCandidate({ ...candidate, ...result.data, onboarding_completed: true });
@@ -108,7 +92,14 @@ export function CandidateOnboarding() {
   const handleSkip = async () => {
     const ok = await skipOnboarding();
 
-    if (ok) navigate(`/candidate/${candidateId}/dashboard`, { replace: true });
+    if (ok) {
+      // Sync onboarding_completed into auth context + localStorage so that
+      // OnboardingGuard does not redirect back to /onboarding immediately.
+      if (updateCandidate) {
+        updateCandidate({ ...candidate, onboarding_completed: true });
+      }
+      navigate(`/candidate/${candidateId}/dashboard`, { replace: true });
+    }
   };
 
   // ── Back navigation ───────────────────────────────────────────────

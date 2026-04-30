@@ -1,0 +1,4 @@
+# frozen_string_literal: true
+
+# Placeholder — shared services will be added here in Phase 2.
+# JwtService and ResumeParserService will move here from app/services/.
